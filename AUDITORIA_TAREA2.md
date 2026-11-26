@@ -48,7 +48,7 @@ Clon limpio del repositorio en el disco ext4 de WSL, con las trazas en una carpe
 | 15 | Q−2 comparaciones por T; D reportado | OK | `cauchy_intervals.cpp:177` | `act21_duracion.csv` | D=899,927250 s; Q=90/30/15/8; 88/28/13/6 comparaciones | — | 1,20 |
 | 16 | Matriz T×k×≥5 semillas: media, p95, desv. vs π/(2√k) | OK | `analisis.py`; `tests/recalc_act21.py` | recálculo sin numpy | coincide (dif ≤ 2·10^-16); casos L_q=0: 0 | Se agregó rango por semilla | 1,20 |
 | 17 | Figura r_q, un panel por T | OK | `analisis.py` (fig. `act21_rq.png`) | — | 4 paneles (2×2), σ=1, k=32/128/512 | Formato ajustado al ancho de página | 1,20 |
-| 18 | Memoria algoritmo vs. hash exacta | OBS | `analisis.py`; `exact_intervals.cpp:32` | `/usr/bin/time -v` | la memoria hash era una **fórmula**, no una medición; RSS medido 348 MB (4 T); la implementación guarda además k semillas de fila por sketch | Informe distingue teoría / medición | 1,20 |
+| 18 | Memoria algoritmo vs. hash exacta | OBS | `analisis.py`; `exact_intervals.cpp:32` | `/usr/bin/time -v` | la memoria hash era una **fórmula**, no una medición; RSS medido 348 MiB (4 T; suma de estimaciones 340 MiB); la implementación guarda además k semillas de fila por sketch | Informe distingue teoría / medición | 1,20 |
 | 19 | φ_B y throughput, B∈{256,4096,65536} y sin caché | OBS → CORREGIDO | `reproducir.sh` paso 6 | benchmark | El caso sin caché se medía sólo en el intervalo 1 y los demás en la traza completa (poblaciones distintas). Se agregó la medición de todos los B sobre el mismo intervalo (`bench_intervalo1.csv`) | `reproducir.sh`, `analisis.py` | 1,20 |
 | 20 | Entre días 25/26, misma semilla, T=60, por intervalo | OK | `analisis.py:cruzar`; `exact_intervals.cpp:135-158` | diff | idéntico; 14 intervalos cerrados en ambos; emparejamiento por índice q (cada traza con su t0) | — | Días 0,80 |
 | 21 | Trazas completas por linealidad (último intervalo vaciado) | OK | `cauchy_intervals.cpp:159-162`; `analisis.py` | `test_pipeline` 2 | suma de sketches = sketch completo (1,7e-14); referencia "todos" | — | 0,80 |
@@ -59,7 +59,10 @@ Clon limpio del repositorio en el disco ext4 de WSL, con las trazas en una carpe
 | 26 | `reproducir.sh` ejecutable, comentado, sin intervención manual | CORREGIDO | `reproducir.sh` | clon limpio en WSL | ver §3 | ver §3 | 0,50 |
 | 27 | Informe ≤ 6 páginas con la estructura de la sección 8 | CORREGIDO | `informe/main.tex` | `pdflatex` ×2 | ver §5 | reescrito | 0,50 |
 
-## 3. Correcciones aplicadas (sin commit)
+## 3. Correcciones aplicadas
+
+Todas están en el commit `a0dc1db` de la rama `verificaciones` (subida a GitHub);
+`main` queda en el commit auditado `9175860`.
 
 | Archivo | Cambio | Motivo / evidencia |
 |---|---|---|
@@ -75,11 +78,13 @@ Clon limpio del repositorio en el disco ext4 de WSL, con las trazas en una carpe
 | `scripts/cifras_informe.py` (nuevo) | genera las 206 cifras y las 4 tablas del informe desde los resultados, con el archivo de origen de cada una (`informe_cifras.csv`); comprueba con `assert` las afirmaciones de verificación | que ninguna cifra del informe dependa de transcripción manual |
 | `reproducir.sh` (además) | `medir`: tiempo y RSS de cada experimento en `resultados/tiempos/`; `equipo.txt`; llama a `cifras_informe.py` | memoria medida y equipo del benchmark trazables |
 | `Makefile` (además) | `make test` corre `test_unit` en dos procesos | determinismo entre procesos registrado en `tests.txt` |
+| `resultados/tiempos/*.txt`, `informe_cifras.csv`, este archivo | rutas absolutas de la máquina de verificación reemplazadas por rutas relativas (`trazas/…`, `resultados/…`); `cifras_informe.py` ya no escribe rutas absolutas | que el repositorio sea genérico y no contenga rutas personales. Tiempos y RSS medidos sin cambios |
 
 El código C++ de `src/` y `tools/` **no se modificó**.
 
 Regresión: después de los cambios, `make test` (19/19 + 32/32), `bash -n` de todos los
-scripts y `py_compile` de `analisis.py` pasan en un clon aparte con el parche aplicado.
+scripts y `py_compile` de `analisis.py` y `cifras_informe.py` pasan. Un clon limpio de la
+rama `verificaciones` tiene `reproducir.sh` ejecutable, scripts con LF y `make test` OK.
 
 ## 4. Resultados reproducidos frente a los versionados
 
@@ -117,16 +122,31 @@ Cifras corregidas o precisadas respecto del original:
 * "recibe respuestas" (ICMP) y "escaneo DNS": el registro de 24 B no incluye el tipo ICMP;
   se presentan como patrones compatibles, no como hechos.
 * "los 15 intervalos de cada día" → 16 el día 25 (D = 900,054 s > 900 s) y 15 el día 26.
+* Día 30: "el cambio no es mayor" → "con estos datos no se puede afirmar que el cambio
+  entre días sea mayor": r = 0,9983 frente a 0,9989, pero ambos están saturados en r ≈ 1
+  por la anonimización, así que esa comparación no informa sobre el tráfico real. Lo que sí
+  se afirma con cifras es el cambio dentro de la traza del día 30.
+* Detectadas al generar las cifras desde el pipeline (antes estaban transcritas a mano):
+  memoria de la referencia exacta "348 MB" → 348 MiB; semillas distintas
+  L̂/(N_q+N_{q−1}) "0,89–1,09" → 0,89–1,08; filas para 1 % de error "≈ 25.000" → ≈ 24.674.
+* Se quitó la comparación del throughput con la ejecución original (no la puede regenerar
+  el pipeline; queda en §4 de este documento).
 * Se agregan: muestreo de los 10^6 pesos, política para L_q=0, rango por semilla, memoria
   medida frente a la estimada, D de las tres trazas, benchmark sobre el mismo intervalo,
   equipo de medición, tabla de top destinos 26/30 y URL completas de las trazas.
 
+**Rastreabilidad.** `informe/main.tex` no contiene cifras experimentales escritas a mano:
+cada una es `\cifra{clave}`, definida en `resultados/tablas/informe_cifras.tex`, y las
+tablas se incluyen desde `resultados/tablas/informe_tab_*.tex`; ambos los genera
+`scripts/cifras_informe.py` a partir de los resultados. `informe_cifras.csv` indica el
+archivo de origen de cada una de las 206 cifras. Si falta una, el informe no compila.
+Portada confirmada: Diego Pérez, Antonia Montero y Angie Ramírez;
+`https://github.com/Diego-ipt/GVdD_T2`.
+
 ## 6. Riesgos restantes (por probabilidad de perder puntaje)
 
-1. Integrantes y URL del repositorio en la portada: confirmar (se usan "Diego Pérez,
-   Antonia Montero y Angie Ramírez" y `https://github.com/Diego-ipt/GVdD_T2`).
-2. Los cambios no están commiteados ni subidos: el repositorio remoto sigue sin ellos.
-3. La comparación entre días está dominada por la anonimización de MAWI: es una
+1. La rama `verificaciones` aún no está integrada en `main` (pull request pendiente).
+2. La comparación entre días está dominada por la anonimización de MAWI: es una
    limitación de los datos, explicada en el informe con evidencia, no un error del código.
-4. `Docs/*.html` repite cifras y frases del informe original (p. ej. "1,5 M a 15 M"); no
+3. `Docs/*.html` repite cifras y frases del informe original (p. ej. "1,5 M a 15 M"); no
    se actualizó.
