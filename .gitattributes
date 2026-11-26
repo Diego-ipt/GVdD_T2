@@ -1,0 +1,9 @@
+# Finales de línea LF para todo lo que se ejecuta en Linux/WSL, aunque el clon sea de
+# Windows con core.autocrlf=true (con CRLF, bash falla con "$'\r': command not found").
+*.sh      text eol=lf
+*.py      text eol=lf
+Makefile  text eol=lf
+*.cpp     text eol=lf
+*.hpp     text eol=lf
+*.tex     text eol=lf
+*.csv     text eol=lf

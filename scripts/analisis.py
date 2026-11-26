@@ -24,6 +24,8 @@ import pandas as pd
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--res", default="resultados")
+ap.add_argument("--trazas", default=os.environ.get("TR", "trazas"),
+                help="carpeta con las trazas y los *.pcap2bin.txt (default: $TR o trazas)")
 args = ap.parse_args()
 R = args.res
 TAB = os.path.join(R, "tablas")
@@ -145,6 +147,9 @@ if os.path.exists(ex_path):
         d["Lhat"] = df[f"Lhat_k{k}"]
         larga.append(d)
     L = pd.concat(larga)
+    # Política para L_q = 0: el error relativo no está definido; esos casos se excluyen
+    # del error relativo y del cociente, y se informa cuántos son (en el día 26: 0).
+    RES["casos_L0_excluidos"] = int((L["L_q"] == 0).sum())
     L = L[L["L_q"] > 0]
     L["ratio"] = L["Lhat"] / L["L_q"]
     L["err_rel"] = (L["Lhat"] - L["L_q"]).abs() / L["L_q"]
@@ -164,12 +169,19 @@ if os.path.exists(ex_path):
                                     media_ratio=("ratio", "mean"),
                                     n=("ratio", "size")).reset_index())
     tab["pi/(2sqrt k)"] = np.pi / (2 * np.sqrt(tab["k"]))
+    # variación entre semillas: desviación de Lhat/L calculada por separado en cada semilla
+    por_sem = L.groupby(["T", "k", "seed"])["ratio"].std().groupby(["T", "k"])
+    tab = tab.merge(por_sem.min().rename("desv_min_semilla").reset_index(), on=["T", "k"])
+    tab = tab.merge(por_sem.max().rename("desv_max_semilla").reset_index(), on=["T", "k"])
+    tab["semillas"] = L["seed"].nunique()
     tab["mem_sketch_KiB"] = (2 * tab["k"] * 8 + mem_cache) / 1024
     tab["mem_hash_MiB"] = tab["T"].map(memhash) / 2 ** 20
     tab.to_csv(os.path.join(TAB, "act21_resumen.csv"), index=False)
-    tex(tab[["T", "k", "n", "err_medio", "p95", "desv_ratio", "pi/(2sqrt k)", "mem_sketch_KiB", "mem_hash_MiB"]],
+    tex(tab[["T", "k", "n", "err_medio", "p95", "desv_ratio", "desv_min_semilla", "desv_max_semilla",
+             "pi/(2sqrt k)", "mem_sketch_KiB", "mem_hash_MiB"]],
         os.path.join(TAB, "act21_resumen.tex"),
-        {"err_medio": "{:.3f}", "p95": "{:.3f}", "desv_ratio": "{:.3f}", "pi/(2sqrt k)": "{:.3f}",
+        {"err_medio": "{:.3f}", "p95": "{:.3f}", "desv_ratio": "{:.3f}", "desv_min_semilla": "{:.3f}",
+         "desv_max_semilla": "{:.3f}", "pi/(2sqrt k)": "{:.3f}",
          "mem_sketch_KiB": "{:.1f}", "mem_hash_MiB": "{:.1f}"})
     RES["act21"] = tab.to_dict("records")
     RES["B_usado"] = B_used
@@ -184,44 +196,61 @@ if os.path.exists(ex_path):
     tex(dq, os.path.join(TAB, "act21_duracion.tex"), {"D_s": "{:.3f}"})
     RES["act21_duracion"] = dq.to_dict("records")
 
+    # Cota inferior de phi_B (T=60): la caché se vacía al cerrar cada intervalo, así que
+    # cada IP distinta de cada intervalo cuesta al menos una llamada a Actualizar.
+    e60 = ex[ex["T"] == 60].sort_values("q")
+    dist = int(e60["distintas_qm1"].iloc[0] + e60["distintas_q"].sum())
+    npk = int(e60["N_qm1"].iloc[0] + e60["N_q"].sum())
+    RES["phi_cota_inferior_T60"] = {"suma_IPs_distintas": dist, "paquetes_cerrados": npk, "cota": dist / npk}
+
     # figura: error vs k por T, con la curva teórica
-    fig, ax = plt.subplots(1, 2, figsize=(8, 3))
-    kk = np.array(KS)
-    for T, g in tab.groupby("T"):
-        ax[0].plot(g["k"], g["desv_ratio"], "o-", label=f"T={T:g} s")
-        ax[1].plot(g["k"], g["err_medio"], "o-", label=f"T={T:g} s")
+    # Tamaños pensados para el informe a dos columnas (columna = 3,5 in; doble = 7,16 in).
+    plt.rcParams.update({"font.size": 7, "axes.titlesize": 7, "legend.fontsize": 6})
+    fig, ax = plt.subplots(1, 2, figsize=(3.5, 2.0))
+    for i, (T, g) in enumerate(tab.groupby("T")):
+        f = 2 ** ((i - 1.5) * 0.06)       # pequeño desplazamiento horizontal por T
+        ax[0].plot(g["k"] * f, g["desv_ratio"], "o-", ms=2.5, lw=.9, label=f"T={T:g} s")
+        # barra vertical: rango de la desviación calculada en cada semilla por separado
+        ax[0].vlines(g["k"] * f, g["desv_min_semilla"], g["desv_max_semilla"], color=f"C{i}", lw=.6, alpha=.7)
+        ax[1].plot(g["k"] * f, g["err_medio"], "o-", ms=2.5, lw=.9, label=f"T={T:g} s")
     kx = np.linspace(28, 600, 100)
-    ax[0].plot(kx, np.pi / (2 * np.sqrt(kx)), "k--", label=r"$\pi/(2\sqrt{k})$")
-    ax[1].plot(kx, np.pi / (2 * np.sqrt(kx)) * np.sqrt(2 / np.pi), "k:", label=r"$\sqrt{2/\pi}\cdot\pi/(2\sqrt{k})$")
-    for a, t in zip(ax, ["desv. estándar de $\\hat L_q/L_q$", "error relativo medio"]):
+    ax[0].plot(kx, np.pi / (2 * np.sqrt(kx)), "k--", lw=.8, label=r"$\pi/(2\sqrt{k})$")
+    ax[1].plot(kx, np.pi / (2 * np.sqrt(kx)) * np.sqrt(2 / np.pi), "k:", lw=.8,
+               label=r"$\sqrt{2/\pi}\,\pi/(2\sqrt{k})$")
+    for a, t in zip(ax, ["desv. de $\\hat L_q/L_q$", "error relativo medio"]):
         a.set_xscale("log", base=2)
         a.set_yscale("log")
         a.set_xticks(KS, [str(k) for k in KS])
+        a.minorticks_off()
         a.set_xlabel("k")
         a.set_title(t)
-        a.legend(fontsize=7)
-    fig.tight_layout()
+    ax[0].legend(fontsize=5, handlelength=1.5, loc="lower left")
+    ax[1].legend(handles=ax[1].get_lines()[-1:], fontsize=5, loc="upper right")
+    fig.tight_layout(pad=0.3, w_pad=0.6)
     fig.savefig(os.path.join(FIG, "act21_error_vs_k.png"))
     plt.close(fig)
 
     # figura: r_q exacto y estimado, un panel por T (semilla mínima, k=32 y 512)
     s0 = L["seed"].min()
     Ts = sorted(L["T"].unique())
-    fig, axs = plt.subplots(len(Ts), 1, figsize=(8, 2.0 * len(Ts)), sharex=True)
-    for a, T in zip(np.atleast_1d(axs), Ts):
+    # 2x2: un panel por T, para ocupar el ancho de las dos columnas del informe
+    fig, axs = plt.subplots(2, 2, figsize=(7.16, 3.4), sharex=True)
+    for a, T in zip(axs.ravel(), Ts):
         g = L[(L["T"] == T) & (L["seed"] == s0)]
         base = g[g["k"] == 512].sort_values("q")
         tmin = base["q"] * T / 60
         den = base["N_q"] + base["N_qm1"]
-        a.plot(tmin, base["L_q"] / den, "k-", lw=1.4, label="exacto")
+        a.plot(tmin, base["L_q"] / den, "k-", lw=1.3, label="exacto")
         for k, sty in [(32, ":"), (128, "-."), (512, "--")]:
             gk = g[g["k"] == k].sort_values("q")
-            a.plot(gk["q"] * T / 60, gk["Lhat"] / (gk["N_q"] + gk["N_qm1"]), sty, lw=.9, label=f"k={k}")
-        a.set_ylabel(f"$r_q$ (T={T:g} s)")
-        a.legend(fontsize=6, ncol=4, loc="upper right")
-    np.atleast_1d(axs)[-1].set_xlabel("minuto de la traza (fin del intervalo q)")
-    fig.suptitle(f"Día 26: cambio relativo entre intervalos consecutivos (σ={s0})")
-    fig.tight_layout()
+            a.plot(gk["q"] * T / 60, gk["Lhat"] / (gk["N_q"] + gk["N_qm1"]), sty, lw=.9, label=f"estimado k={k}")
+        a.set_title(f"T = {T:g} s ({len(base)} comparaciones)")
+        a.set_ylabel("$r_q$")
+    for a in axs[-1]:
+        a.set_xlabel("minuto de la traza (fin del intervalo q)")
+    h, lab = axs[0, 0].get_legend_handles_labels()
+    fig.legend(h, lab, ncol=4, loc="upper center", fontsize=6.5, frameon=False)
+    fig.tight_layout(rect=(0, 0, 1, 0.94), pad=0.3)
     fig.savefig(os.path.join(FIG, "act21_rq.png"))
     plt.close(fig)
 
@@ -247,6 +276,21 @@ if os.path.exists(bench):
     tex(t, os.path.join(TAB, "act21_cache.tex"),
         {"phi": "{:.4f}", "t_proceso_s": "{:.1f}", "throughput_pps": "{:,.0f}"})
     RES["bench"] = t.to_dict("records")
+
+# Comparación justa: todos los B (y sin caché) sobre el MISMO primer intervalo (T=60 s).
+# Al cerrar el intervalo 1 se llama Vaciar, así que phi incluye la descarga final.
+bench1 = os.path.join(A21, "bench_intervalo1.csv")
+if os.path.exists(bench1):
+    b = pd.read_csv(bench1)
+    b["B"] = b["B"].astype(int)
+    b = b.sort_values("B", key=lambda s: s.replace(0, 10 ** 9))
+    b["caché"] = np.where(b["B"] == 0, "sin caché", b["B"].astype(str))
+    t0 = float(b.loc[b["B"] == 0, "throughput_pps"].iloc[0]) if (b["B"] == 0).any() else np.nan
+    b["aceleración"] = b["throughput_pps"] / t0
+    t = b[["caché", "paquetes", "llamadas", "phi", "t_proceso_s", "throughput_pps", "aceleración", "mem_cache_bytes"]]
+    tex(t, os.path.join(TAB, "act21_cache_intervalo1.tex"),
+        {"phi": "{:.4f}", "t_proceso_s": "{:.1f}", "throughput_pps": "{:,.0f}", "aceleración": "{:.2f}"})
+    RES["bench_intervalo1"] = t.to_dict("records")
 
 # =========================================================== Actividad 2.2
 A22 = os.path.join(R, "act22")
@@ -329,33 +373,23 @@ if cruces:
              "NA": "{:,}", "NB": "{:,}", "|NA-NB|": "{:,}"})
 
     # figura: r entre días vs r entre minutos consecutivos
-    fig, ax = plt.subplots(1, 2, figsize=(9, 3.2))
-    if os.path.exists(ex_path):
-        cons = ex[ex["T"] == 60]
-        ax[0].plot(cons["q"], cons["L_q"] / (cons["N_q"] + cons["N_qm1"]), "k.-", label="día 26, q vs q−1")
-    for nombre, sty in [("d25_d26", "o-"), ("d26_d30", "s-"), ("d25_d26_semillas_distintas", "x:")]:
-        if nombre in cruces:
-            d = cruces[nombre][0]
-            if "semillas" not in nombre:
-                ax[0].plot(d["q"], d["r"], sty, ms=3, label=f"{nombre} exacto")
-            ax[0].plot(d["q"], d["rhat_k512"], sty, ms=3, alpha=.6, label=f"{nombre} sketch k=512")
-    ax[0].set_xlabel("intervalo q (T=60 s)")
-    ax[0].set_ylabel("r")
-    ax[0].set_title("Cambio relativo r")
-    ax[0].legend(fontsize=6)
+    # figura: por intervalo q, L exacto, Lhat (k=512, sigma=1) y |NA-NB| entre días
+    fig, ax = plt.subplots(figsize=(3.5, 2.7))
+    etiqueta = {"d25_d26": "25 vs 26", "d26_d30": "26 vs 30"}
     for nombre, col in [("d25_d26", "C0"), ("d26_d30", "C3")]:
         if nombre in cruces:
             d = cruces[nombre][0]
-            ax[1].plot(d["q"], d["L"], "-", color=col, lw=1.5, label=f"{nombre}: L exacto")
-            ax[1].plot(d["q"], d["Lhat_k512"], "o", color=col, ms=4, label=f"{nombre}: $\\hat L$ k=512")
-            ax[1].plot(d["q"], d["|NA-NB|"], "s:", color=col, ms=3, mfc="none", label=f"{nombre}: |NA−NB|")
-    ax[1].set_yscale("log")
-    ax[1].set_xlabel("intervalo q (T=60 s)")
-    ax[1].set_ylabel("paquetes")
-    ax[1].set_title(r"Entre días: L, $\hat L$ y |NA−NB|")
-    ax[1].legend(fontsize=6)
-    fig.tight_layout()
-    fig.savefig(os.path.join(FIG, "act22_entre_dias.png"))
+            e = etiqueta[nombre]
+            ax.plot(d["q"], d["L"] / 1e6, "-", color=col, lw=1.2, label=f"{e}: $L_q$ exacto")
+            ax.plot(d["q"], d["Lhat_k512"] / 1e6, "o", color=col, ms=3, label=f"{e}: $\\hat L_q$ (k=512)")
+            ax.plot(d["q"], d["|NA-NB|"] / 1e6, "s:", color=col, ms=2.5, mfc="none", lw=.8,
+                    label=f"{e}: $|N^A_q-N^B_q|$")
+    ax.set_yscale("log")
+    ax.set_xlabel("intervalo q (T = 60 s, cada traza con su propio $t_0$)")
+    ax.set_ylabel("millones de paquetes")
+    ax.legend(fontsize=5.5, ncol=2, loc="upper center", bbox_to_anchor=(0.5, -0.2), frameon=False)
+    fig.tight_layout(pad=0.3)
+    fig.savefig(os.path.join(FIG, "act22_entre_dias.png"), bbox_inches="tight", pad_inches=0.02)
     plt.close(fig)
 
 # top IPs por aporte a L (cada fila: la IP en el día donde aparece)
@@ -423,20 +457,21 @@ for d, f in [(25, os.path.join(A22, "exact_consec_d25.csv")), (26, ex_path),
         c = c[c["T"] == 60]
         cons[d] = c.assign(r=c["L_q"] / (c["N_q"] + c["N_qm1"]))
 if cons:
-    fig, ax = plt.subplots(figsize=(7, 3))
+    fig, ax = plt.subplots(figsize=(3.5, 2.7))
     for d, c in cons.items():
-        ax.plot(c["q"], c["r"], "o-", ms=3, label=f"día {d}: minuto q vs q−1")
-    for nombre, sty in [("d25_d26", "k--"), ("d26_d30", "r:")]:
+        ax.plot(c["q"], c["r"], "o-", ms=2.5, lw=.9, label=f"día {d}: q vs q−1 (exacto)")
+    etiqueta = {"d25_d26": "25 vs 26", "d26_d30": "26 vs 30"}
+    for nombre, sty, col in [("d25_d26", "--", "k"), ("d26_d30", ":", "r")]:
         if nombre in cruces:
             dd = cruces[nombre][0]
-            ax.plot(dd["q"], dd["r"], sty, label=f"{nombre}: minuto q de cada día")
-    ax.set_ylim(0, 1.05)
+            ax.plot(dd["q"], dd["r"], sty, color=col, lw=1, label=f"{etiqueta[nombre]}, mismo q (exacto)")
+            ax.plot(dd["q"], dd["rhat_k512"], "x", color=col, ms=3, label=f"{etiqueta[nombre]}, mismo q ($\\hat r$, k=512)")
+    ax.set_ylim(0, 1.12)
     ax.set_xlabel("intervalo q (T = 60 s)")
-    ax.set_ylabel("r exacto")
-    ax.set_title("Cambio relativo dentro de cada día y entre días")
-    ax.legend(fontsize=7, loc="center right")
-    fig.tight_layout()
-    fig.savefig(os.path.join(FIG, "act22_r_dias.png"))
+    ax.set_ylabel("r")
+    ax.legend(fontsize=5.5, ncol=2, loc="upper center", bbox_to_anchor=(0.5, -0.2), frameon=False)
+    fig.tight_layout(pad=0.3)
+    fig.savefig(os.path.join(FIG, "act22_r_dias.png"), bbox_inches="tight", pad_inches=0.02)
     plt.close(fig)
     RES["r_consec_medio"] = {str(d): float(c["r"].mean()) for d, c in cons.items()}
 
@@ -468,7 +503,7 @@ if os.path.exists(f1) and os.path.exists(f2) and os.path.exists(ex_path):
 
 # estadísticas de pcap2bin por traza
 pc = {}
-for f in sorted(glob.glob("trazas/*.pcap2bin.txt")):
+for f in sorted(glob.glob(os.path.join(args.trazas, "*.pcap2bin.txt"))):
     d = {}
     for ln in open(f, encoding="utf-8", errors="replace"):
         if ":" in ln:
@@ -476,6 +511,17 @@ for f in sorted(glob.glob("trazas/*.pcap2bin.txt")):
             d[a.strip()] = b.strip()
     pc[os.path.basename(f).split(".")[0]] = d
 RES["pcap2bin"] = pc
+
+# duración D y Q = ceil(D/T) de cada traza (referencia exacta, T=60 s para días 25 y 30)
+dur = {}
+for d, f in [(25, os.path.join(A22, "exact_consec_d25_resumen.csv")),
+             (26, os.path.join(A21, "exact_d26_resumen.csv")),
+             (30, os.path.join(A22, "exact_consec_d30_resumen.csv"))]:
+    if os.path.exists(f):
+        x = pd.read_csv(f)
+        dur[d] = {"paquetes": int(x["paquetes"].iloc[0]), "D_s": float(x["D_s"].iloc[0]),
+                  "Q_comparaciones": x[["T", "Q", "comparaciones"]].to_dict("records")}
+RES["duracion_trazas"] = dur
 
 
 def limpiar(o):

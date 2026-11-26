@@ -76,6 +76,7 @@
    "phi": 0.2072
   }
  ],
+ "casos_L0_excluidos": 0,
  "act21": [
   {
    "T": 10,
@@ -86,6 +87,9 @@
    "media_ratio": 1.0478389516098998,
    "n": 440,
    "pi/(2sqrt k)": 0.2776801836348979,
+   "desv_min_semilla": 0.18872650993048531,
+   "desv_max_semilla": 0.31227767847373183,
+   "semillas": 5,
    "mem_sketch_KiB": 32.5,
    "mem_hash_MiB": 19.915664672851562
   },
@@ -98,6 +102,9 @@
    "media_ratio": 1.0144399852536465,
    "n": 440,
    "pi/(2sqrt k)": 0.13884009181744894,
+   "desv_min_semilla": 0.1309934451752185,
+   "desv_max_semilla": 0.13941959759876113,
+   "semillas": 5,
    "mem_sketch_KiB": 34.0,
    "mem_hash_MiB": 19.915664672851562
   },
@@ -110,6 +117,9 @@
    "media_ratio": 1.0016911289367108,
    "n": 440,
    "pi/(2sqrt k)": 0.06942004590872447,
+   "desv_min_semilla": 0.06337483311527431,
+   "desv_max_semilla": 0.07940360090866094,
+   "semillas": 5,
    "mem_sketch_KiB": 40.0,
    "mem_hash_MiB": 19.915664672851562
   },
@@ -122,6 +132,9 @@
    "media_ratio": 1.0379026896197758,
    "n": 140,
    "pi/(2sqrt k)": 0.2776801836348979,
+   "desv_min_semilla": 0.21073706568271325,
+   "desv_max_semilla": 0.35054589121554447,
+   "semillas": 5,
    "mem_sketch_KiB": 32.5,
    "mem_hash_MiB": 48.09452819824219
   },
@@ -134,6 +147,9 @@
    "media_ratio": 1.003551552396995,
    "n": 140,
    "pi/(2sqrt k)": 0.13884009181744894,
+   "desv_min_semilla": 0.0965109222798413,
+   "desv_max_semilla": 0.1517822071105313,
+   "semillas": 5,
    "mem_sketch_KiB": 34.0,
    "mem_hash_MiB": 48.09452819824219
   },
@@ -146,6 +162,9 @@
    "media_ratio": 1.0034558198511156,
    "n": 140,
    "pi/(2sqrt k)": 0.06942004590872447,
+   "desv_min_semilla": 0.05014663012596873,
+   "desv_max_semilla": 0.07194999302758837,
+   "semillas": 5,
    "mem_sketch_KiB": 40.0,
    "mem_hash_MiB": 48.09452819824219
   },
@@ -158,6 +177,9 @@
    "media_ratio": 1.0154155531015794,
    "n": 65,
    "pi/(2sqrt k)": 0.2776801836348979,
+   "desv_min_semilla": 0.19036877519710424,
+   "desv_max_semilla": 0.3544473417668891,
+   "semillas": 5,
    "mem_sketch_KiB": 32.5,
    "mem_hash_MiB": 92.80101013183594
   },
@@ -170,6 +192,9 @@
    "media_ratio": 0.998220363062391,
    "n": 65,
    "pi/(2sqrt k)": 0.13884009181744894,
+   "desv_min_semilla": 0.10905097419137195,
+   "desv_max_semilla": 0.15888113451080418,
+   "semillas": 5,
    "mem_sketch_KiB": 34.0,
    "mem_hash_MiB": 92.80101013183594
   },
@@ -182,6 +207,9 @@
    "media_ratio": 1.011639408020826,
    "n": 65,
    "pi/(2sqrt k)": 0.06942004590872447,
+   "desv_min_semilla": 0.043632388177887886,
+   "desv_max_semilla": 0.08688854580849738,
+   "semillas": 5,
    "mem_sketch_KiB": 40.0,
    "mem_hash_MiB": 92.80101013183594
   },
@@ -194,6 +222,9 @@
    "media_ratio": 1.023297471655983,
    "n": 30,
    "pi/(2sqrt k)": 0.2776801836348979,
+   "desv_min_semilla": 0.13987418206899144,
+   "desv_max_semilla": 0.2995686713463755,
+   "semillas": 5,
    "mem_sketch_KiB": 32.5,
    "mem_hash_MiB": 178.77101135253906
   },
@@ -206,6 +237,9 @@
    "media_ratio": 1.023906637554389,
    "n": 30,
    "pi/(2sqrt k)": 0.13884009181744894,
+   "desv_min_semilla": 0.06910350600433789,
+   "desv_max_semilla": 0.13464704935014662,
+   "semillas": 5,
    "mem_sketch_KiB": 34.0,
    "mem_hash_MiB": 178.77101135253906
   },
@@ -218,6 +252,9 @@
    "media_ratio": 0.9953882684234653,
    "n": 30,
    "pi/(2sqrt k)": 0.06942004590872447,
+   "desv_min_semilla": 0.017676342597820152,
+   "desv_max_semilla": 0.0686821973932561,
+   "semillas": 5,
    "mem_sketch_KiB": 40.0,
    "mem_hash_MiB": 178.77101135253906
   }
@@ -265,6 +302,11 @@
    "IPs_distintas_max": 2202842
   }
  ],
+ "phi_cota_inferior_T60": {
+  "suma_IPs_distintas": 15993497,
+  "paquetes_cerrados": 95287278,
+  "cota": 0.16784504013221996
+ },
  "bench": [
   {
    "caché": "256",
@@ -272,8 +314,8 @@
    "paquetes": 102202137,
    "llamadas": 27253798,
    "phi": 0.266666,
-   "t_proceso_s": 646.263,
-   "throughput_pps": 158143,
+   "t_proceso_s": 326.309,
+   "throughput_pps": 313206,
    "mem_cache_bytes": 2048
   },
   {
@@ -282,8 +324,8 @@
    "paquetes": 102202137,
    "llamadas": 21480163,
    "phi": 0.210173,
-   "t_proceso_s": 428.795,
-   "throughput_pps": 238347,
+   "t_proceso_s": 257.968,
+   "throughput_pps": 396181,
    "mem_cache_bytes": 32768
   },
   {
@@ -292,8 +334,8 @@
    "paquetes": 102202137,
    "llamadas": 18958600,
    "phi": 0.185501,
-   "t_proceso_s": 421.4,
-   "throughput_pps": 242530,
+   "t_proceso_s": 215.178,
+   "throughput_pps": 474966,
    "mem_cache_bytes": 524288
   },
   {
@@ -302,8 +344,50 @@
    "paquetes": 6916468,
    "llamadas": 6916468,
    "phi": 1.0,
-   "t_proceso_s": 101.579,
-   "throughput_pps": 68089,
+   "t_proceso_s": 59.615,
+   "throughput_pps": 116019,
+   "mem_cache_bytes": 0
+  }
+ ],
+ "bench_intervalo1": [
+  {
+   "caché": "256",
+   "paquetes": 6916468,
+   "llamadas": 1728669,
+   "phi": 0.249935,
+   "t_proceso_s": 21.034,
+   "throughput_pps": 328820,
+   "aceleración": 2.9347399236014424,
+   "mem_cache_bytes": 2048
+  },
+  {
+   "caché": "4096",
+   "paquetes": 6916468,
+   "llamadas": 1392298,
+   "phi": 0.201302,
+   "t_proceso_s": 18.4,
+   "throughput_pps": 375885,
+   "aceleración": 3.35479811502624,
+   "mem_cache_bytes": 32768
+  },
+  {
+   "caché": "65536",
+   "paquetes": 6916468,
+   "llamadas": 1259998,
+   "phi": 0.182174,
+   "t_proceso_s": 18.18,
+   "throughput_pps": 380435,
+   "aceleración": 3.3954071614722787,
+   "mem_cache_bytes": 524288
+  },
+  {
+   "caché": "sin caché",
+   "paquetes": 6916468,
+   "llamadas": 6916468,
+   "phi": 1.0,
+   "t_proceso_s": 61.73,
+   "throughput_pps": 112044,
+   "aceleración": 1.0,
    "mem_cache_bytes": 0
   }
  ],
@@ -868,6 +952,56 @@
    "bytes en el cable": "67082437598",
    "duración": "899.932373 s",
    "tasa media": "103531 pkt/s, 0.596 Gbps"
+  }
+ },
+ "duracion_trazas": {
+  "25": {
+   "paquetes": 103704262,
+   "D_s": 900.053905,
+   "Q_comparaciones": [
+    {
+     "T": 60,
+     "Q": 16,
+     "comparaciones": 14
+    }
+   ]
+  },
+  "26": {
+   "paquetes": 102202137,
+   "D_s": 899.92725,
+   "Q_comparaciones": [
+    {
+     "T": 10,
+     "Q": 90,
+     "comparaciones": 88
+    },
+    {
+     "T": 30,
+     "Q": 30,
+     "comparaciones": 28
+    },
+    {
+     "T": 60,
+     "Q": 15,
+     "comparaciones": 13
+    },
+    {
+     "T": 120,
+     "Q": 8,
+     "comparaciones": 6
+    }
+   ]
+  },
+  "30": {
+   "paquetes": 93170763,
+   "D_s": 899.932373,
+   "Q_comparaciones": [
+    {
+     "T": 60,
+     "Q": 15,
+     "comparaciones": 13
+    }
+   ]
   }
  }
 }

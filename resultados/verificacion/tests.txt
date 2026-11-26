@@ -1,0 +1,77 @@
+A. Valores de referencia (repetición independiente)
+  Mezclar(0) = 0xE220A8397B1DCDAF
+  [OK] Mezclar(0) == 0xE220A8397B1DCDAF
+  Entrada(42,1,0xC0A80001) = -0.889927650117
+  Entrada(42,2,0xC0A80001) = -2.088573015895
+  Entrada(42,3,0xC0A80001) = -26.926917514128
+  Mezclar(g^i) -> -0.889927650 ; Mezclar(g)^i -> 0.247153518
+  [OK] Entrada usa Mezclar(g ^ i), no Mezclar(g) ^ i
+  C(h=0) = -1.978938e+15 ; C(h=2^64-1) = 1.978938e+15
+  [OK] u nunca es 0 ni 1 (pesos extremos finitos)
+B. Prefijo de k (Nota de implementación del Algoritmo 1)
+  [OK] primeras 128/32 filas de k=512 == sketch con k=128/32 (bit a bit)
+C. Linealidad y cancelación (ejemplo 3.2 del enunciado: a-b=(3,3,-4), L=10)
+  max |(ya-yb) - C(a-b)| = 1.819e-12 ; Lhat(A,B) = 8.8370 (exacto 10)
+  [OK] ya - yb == C(a-b) salvo redondeo (la IP compartida se cancela)
+  [OK] intervalos idénticos (mismo orden) => Lhat == 0 exacto
+  [OK] dos sketches vacíos => Lhat == 0
+D. Semillas o k distintos se rechazan
+  [OK] EstimarDistancia lanza excepción con sigma distinta
+  [OK] EstimarDistancia lanza excepción con k distinto
+E. Caché: exactitud en bordes de capacidad y política de expulsión
+  [OK] B=1 esc=0: 1 IPs, 60000 paquetes, llamadas=1 (phi=0.000), max|dy|=1.22e-05 (cota 2.4e-03), caché vacía tras Vaciar
+  [OK] B=1 esc=1: 3941 IPs, 60000 paquetes, llamadas=59985 (phi=1.000), max|dy|=1.86e-09 (cota 1.3e-03), caché vacía tras Vaciar
+  [OK] B=1 esc=2: 2 IPs, 60000 paquetes, llamadas=20000 (phi=0.333), max|dy|=3.16e-06 (cota 8.1e-04), caché vacía tras Vaciar
+  [OK] B=2 esc=0: 2 IPs, 60000 paquetes, llamadas=30140 (phi=0.502), max|dy|=1.57e-05 (cota 1.9e-03), caché vacía tras Vaciar
+  [OK] B=2 esc=1: 3944 IPs, 60000 paquetes, llamadas=59968 (phi=0.999), max|dy|=2.24e-08 (cota 2.0e-03), caché vacía tras Vaciar
+  [OK] B=2 esc=2: 2 IPs, 60000 paquetes, llamadas=20000 (phi=0.333), max|dy|=3.16e-06 (cota 8.1e-04), caché vacía tras Vaciar
+  [OK] B=3 esc=0: 3 IPs, 60000 paquetes, llamadas=19871 (phi=0.331), max|dy|=5.64e-06 (cota 1.3e-03), caché vacía tras Vaciar
+  [OK] B=3 esc=1: 3938 IPs, 60000 paquetes, llamadas=59945 (phi=0.999), max|dy|=5.59e-09 (cota 1.7e-03), caché vacía tras Vaciar
+  [OK] B=3 esc=2: 2 IPs, 60000 paquetes, llamadas=20000 (phi=0.333), max|dy|=3.16e-06 (cota 8.1e-04), caché vacía tras Vaciar
+  [OK] B=7 esc=0: 7 IPs, 60000 paquetes, llamadas=17039 (phi=0.284), max|dy|=1.11e-06 (cota 5.4e-04), caché vacía tras Vaciar
+  [OK] B=7 esc=1: 3940 IPs, 60000 paquetes, llamadas=59868 (phi=0.998), max|dy|=1.12e-08 (cota 1.9e-03), caché vacía tras Vaciar
+  [OK] B=7 esc=2: 2 IPs, 60000 paquetes, llamadas=2 (phi=0.000), max|dy|=2.51e-06 (cota 8.1e-04), caché vacía tras Vaciar
+  [OK] B=64 esc=0: 64 IPs, 60000 paquetes, llamadas=22502 (phi=0.375), max|dy|=3.46e-06 (cota 3.4e-03), caché vacía tras Vaciar
+  [OK] B=64 esc=1: 3939 IPs, 60000 paquetes, llamadas=58830 (phi=0.981), max|dy|=1.01e-07 (cota 2.0e-03), caché vacía tras Vaciar
+  [OK] B=64 esc=2: 2 IPs, 60000 paquetes, llamadas=2 (phi=0.000), max|dy|=2.51e-06 (cota 8.1e-04), caché vacía tras Vaciar
+  [OK] B=100 esc=0: 100 IPs, 60000 paquetes, llamadas=21611 (phi=0.360), max|dy|=1.10e-06 (cota 2.1e-03), caché vacía tras Vaciar
+  [OK] B=100 esc=1: 3942 IPs, 60000 paquetes, llamadas=58186 (phi=0.970), max|dy|=2.24e-08 (cota 1.9e-03), caché vacía tras Vaciar
+  [OK] B=100 esc=2: 2 IPs, 60000 paquetes, llamadas=2 (phi=0.000), max|dy|=2.51e-06 (cota 8.1e-04), caché vacía tras Vaciar
+  [OK] B=4096 esc=0: 3932 IPs, 60000 paquetes, llamadas=22446 (phi=0.374), max|dy|=1.55e-07 (cota 1.7e-03), caché vacía tras Vaciar
+  [OK] B=4096 esc=1: 3935 IPs, 60000 paquetes, llamadas=22082 (phi=0.368), max|dy|=2.77e-07 (cota 1.5e-03), caché vacía tras Vaciar
+  [OK] B=4096 esc=2: 2 IPs, 60000 paquetes, llamadas=2 (phi=0.000), max|dy|=2.51e-06 (cota 8.1e-04), caché vacía tras Vaciar
+F. Caché: desborde del contador de 32 bits
+  total esperado 2^32 paquetes; dif rel = 0.00e+00
+  [OK] el desborde del contador descarga sin perder ni duplicar paquetes
+G. Sin caché (B=0): phi = 1
+  [OK] B=0: exactamente una llamada a Actualizar por paquete
+H. Determinismo entre procesos: hash de 10^4 pesos (comparar entre ejecuciones)
+  huella FNV de 10^4 pesos = 0bb6192444316a00
+TODO OK: 32/32 pruebas OK
+== segundo proceso (determinismo entre procesos: la huella debe coincidir)
+  huella FNV de 10^4 pesos = 0bb6192444316a00
+1. Trazas con bordes exactos, intervalo vacío e IP compartida (T=10 s)
+  esperado (a mano y por Python): D=45.0 s, Q=5, filas=[(2, 3, 4, 3, 2, 3), (3, 0, 3, 3, 0, 2), (4, 2, 0, 2, 1, 0)]
+  [OK] valores calculados a mano: L2=3, L3=3 (vacío), L4=2
+  [OK] exact_intervals consec coincide: [(2, 3, 4, 3, 2, 3), (3, 0, 3, 3, 0, 2), (4, 2, 0, 2, 1, 0)]
+  [OK] exact: Q=5 comparaciones=3 (Q-2=3)
+  [OK] cauchy_intervals B=0: mismos q, N_q, N_q-1 y 3 comparaciones
+  [OK] cauchy_intervals B=1: mismos q, N_q, N_q-1 y 3 comparaciones
+  [OK] cauchy_intervals B=4096: mismos q, N_q, N_q-1 y 3 comparaciones
+2. Traza aleatoria con saltos (intervalos vacíos), varios T, Lhat vs implementación Python
+  [OK] T=10: exact consec = Python (49 comparaciones, Q=51, 7 intervalos vacíos)
+  [OK] T=30: exact consec = Python (15 comparaciones, Q=17, 2 intervalos vacíos)
+  [OK] T=60: exact consec = Python (7 comparaciones, Q=9, 1 intervalos vacíos)
+  [OK] T=120: exact consec = Python (3 comparaciones, Q=5, 0 intervalos vacíos)
+  D = 509.662384 s
+  [OK] Lhat de cauchy_intervals (B=16, k'=8,32) = Python independiente en 148 casos; max dif rel 1.54e-09 (CSV con 6 decimales)
+  [OK] T=60: .sk tiene q=1..9, todos cerrados salvo el último (abierto, vaciado)
+  [OK] suma de N en .sk = paquetes totales
+  [OK] suma de sketches por intervalo = sketch de la traza completa (linealidad), dif rel 1.68e-14
+3. Modo cross: dos trazas con t0 distintos (emparejamiento por índice q)
+  [OK] intervalo 1 reproduce el ejemplo del enunciado: ||a-b||_1 = 10
+  [OK] cross por intervalo (solo cerrados en ambas, q<3): [(1, 8, 6, 10), (2, 2161, 3317, 1156)]
+  [OK] cross traza completa: L=438 (Python 438)
+  [OK] cross solo cerrados: L=985 (Python 985)
+  [OK] top-5 por aporte |a_i-b_i| coincide (valores)
+TODO OK: 19/19 pruebas OK
