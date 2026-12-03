@@ -5,7 +5,7 @@
 //   Mezclar  = finalizador splitmix64
 //   Entrada  = C_ji regenerada desde (sigma, j, i), nunca almacenada
 //   Actualizar / EstimarDistancia (mediana de |ya - yb|)
-// y la caché de mapeo directo descrita en Docs/03_cache.html.
+// y la caché de mapeo directo.
 #pragma once
 #include <algorithm>
 #include <cmath>

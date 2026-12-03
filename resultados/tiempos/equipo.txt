@@ -1,0 +1,8 @@
+cpu: AMD Ryzen 7 7735HS with Radeon Graphics
+nucleos: 8
+hilos: 16
+ram_bytes: 7958888448
+so: Ubuntu 26.04.1 LTS
+kernel: 6.6.87.2-microsoft-standard-WSL2
+gxx: 15.2.0
+fecha: 2026-11-26T18:20:00-03:00
