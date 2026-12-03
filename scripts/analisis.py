@@ -7,7 +7,7 @@ Lee los CSV producidos por bin/verify, bin/cauchy_intervals y bin/exact_interval
 (ver reproducir.sh) y escribe:
   resultados/tablas/*.csv y *.tex   tablas del informe
   resultados/figuras/*.png          figuras del informe
-  resultados/resumen.json           cifras clave (usadas por el informe y Docs)
+  resultados/resumen.json           cifras clave (usadas por el informe)
 """
 import argparse
 import glob

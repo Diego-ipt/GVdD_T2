@@ -11,7 +11,7 @@
 # Trazas:     trazas/2018012{5,6}1400.pcap.gz y trazas/201801301400.pcap.gz
 #             (si no están, se descargan con scripts/descargar_trazas.sh).
 # Resultados: resultados/{verificacion,act21,act22,sketches,tablas,figuras}
-# Tiempo:     ~2-3 h en un equipo de 16 hilos (ver README.md).
+# Tiempo:     ~1 a1:30 h en un equipo de 16 hilos (ver README.md).
 #
 # Variables opcionales:
 #   SEMILLAS="1 2 3 4 5"   semillas sigma de la Actividad 2.1
@@ -20,6 +20,12 @@
 #   SALTAR_BENCH=1         omite la medición de throughput (la más lenta)
 # =============================================================================
 set -euo pipefail
+export LC_ALL=C
+#comprobar dependencias
+for c in g++ make gzip lscpu free awk python3; do command -v $c >/dev/null || { echo "ERROR: falta '$c'" >&2; exit 1; }; done
+[ -x /usr/bin/time ] || { echo "ERROR: falta GNU time (sudo apt install time)" >&2; exit 1; }
+
+
 cd "$(dirname "$0")"
 
 SEMILLAS="${SEMILLAS:-1 2 3 4 5}"
